@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Felix Admin - 后台管理系统</title>
+<style>
+:root {
+    --top-h: 56px; --side-w: 220px;
+    --bg-deep: #0a1628;
+    --accent: #3b82f6; --cyan: #06b6d4;
+    --glow: rgba(59,130,246,0.4); --border: rgba(59,130,246,0.2);
+    --text: #e2e8f0; --text2: #94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg-deep);color:var(--text);overflow:hidden;height:100vh;width:100vw;}
+
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--top-h);background:linear-gradient(135deg,#0f172a,#1e3a5f);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;box-shadow:0 2px 12px rgba(6,182,212,0.08);}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--cyan));border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;box-shadow:0 0 12px var(--glow);}
+.tools{display:flex;align-items:center;gap:16px;}
+.tools .btn{background:rgba(59,130,246,0.1);border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:6px;cursor:pointer;transition:all .3s;font-size:13px;}
+.tools .btn:hover{background:rgba(59,130,246,0.2);color:var(--cyan);box-shadow:0 0 8px var(--glow);}
+.user{display:flex;align-items:center;gap:8px;padding-left:16px;border-left:1px solid var(--border);}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--cyan));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-shadow:0 0 8px var(--glow);}
+
+.sidebar{position:fixed;top:var(--top-h);left:0;bottom:0;width:var(--side-w);background:linear-gradient(180deg,#0f172a,#0c1220);border-right:1px solid var(--border);padding:16px 0;overflow-y:auto;z-index:50;}
+.nav-group{margin-bottom:18px;}
+.nav-title{padding:6px 18px;font-size:11px;text-transform:uppercase;color:var(--text2);letter-spacing:1px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 18px;color:var(--text2);cursor:pointer;transition:all .3s;position:relative;font-size:13px;}
+.nav-item:hover{color:var(--text);background:rgba(59,130,246,0.05);}
+.nav-item.active{color:var(--cyan);background:rgba(6,182,212,0.1);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan);}
+.nav-item .icon{width:18px;text-align:center;font-size:15px;}
+
+.content{margin-left:var(--side-w);margin-top:var(--top-h);height:calc(100vh - var(--top-h));overflow-y:auto;padding:16px 20px;background:linear-gradient(180deg,#0a1628,#0d1a30);position:relative;}
+.content::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background-image:linear-gradient(rgba(59,130,246,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.03) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;}
+.page-title{font-size:20px;font-weight:700;margin-bottom:4px;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.page-desc{color:var(--text2);font-size:13px;margin-bottom:14px;}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px;}
+.stat-card{background:linear-gradient(135deg,rgba(30,58,95,0.5),rgba(15,23,42,0.8));border:1px solid var(--border);border-radius:10px;padding:12px 16px;position:relative;overflow:hidden;transition:all .3s;}
+.stat-card:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(6,182,212,0.12);}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--cyan));}
+.stat-label{color:var(--text2);font-size:12px;margin-bottom:4px;}
+.stat-value{font-size:22px;font-weight:700;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-change{font-size:11px;color:#10b981;}.stat-change.down{color:#ef4444;}
+
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.charts-row.single{grid-template-columns:1fr;}
+.chart-wrap{position:relative;width:100%;height:195px;}
+.chart-wrap canvas{width:100%!important;}
+
+.cgrid{display:grid;grid-template-columns:2fr 1fr;gap:14px;}
+
+.panel{background:linear-gradient(135deg,rgba(30,58,95,0.3),rgba(15,23,42,0.6));border:1px solid var(--border);border-radius:10px;padding:12px;}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.panel-title{font-size:13px;font-weight:600;}
+.panel-link{color:var(--cyan);font-size:12px;cursor:pointer;}
+
+table{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl-scroll{max-height:170px;overflow-y:auto;}
+.act-scroll{max-height:170px;overflow-y:auto;}
+th{text-align:left;padding:7px 8px;font-size:11px;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border);letter-spacing:.5px;}
+td{padding:7px 8px;border-bottom:1px solid rgba(59,130,246,0.05);}
+tr:hover{background:rgba(59,130,246,0.05);}
+.badge{display:inline-block;padding:3px 8px;border-radius:14px;font-size:11px;font-weight:500;}
+.badge.on{background:rgba(16,185,129,0.1);color:#10b981;border:1px solid rgba(16,185,129,0.2);}
+.badge.off{background:rgba(245,158,11,0.1);color:#f59e0b;border:1px solid rgba(245,158,11,0.2);}
+
+.act-list{list-style:none;}
+.act-item{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid rgba(59,130,246,0.05);}
+.act-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);margin-top:5px;flex-shrink:0;box-shadow:0 0 6px var(--glow);}
+.act-text{font-size:12px;margin-bottom:2px;}
+.act-time{font-size:11px;color:var(--text2);}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+@media(max-width:768px){.sidebar{display:none;}.content{margin-left:0;}.charts-row{grid-template-columns:1fr;}.cgrid{grid-template-columns:1fr;}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo"><div class="logo-icon">F</div>Felix Admin</div>
+    <div class="tools">
+        <button class="btn" onclick="alert('暂无新通知')">&#128276; 通知</button>
+        <button class="btn" onclick="alert('设置页面开发中')">&#9881; 设置</button>
+        <div class="user"><div class="avatar">R</div><span>Riven</span></div>
+    </div>
+</div>
+
+<div class="sidebar">
+    <div class="nav-group">
+        <div class="nav-title">导航菜单</div>
+        <div class="nav-item active"><span class="icon">&#9632;</span>首页概览</div>
+        <div class="nav-item"><span class="icon">&#128101;</span>用户管理</div>
+        <div class="nav-item"><span class="icon">&#128274;</span>权限设置</div>
+        <div class="nav-item"><span class="icon">&#127970;</span>部门管理</div>
+    </div>
+    <div class="nav-group">
+        <div class="nav-title">业务模块</div>
+        <div class="nav-item"><span class="icon">&#128196;</span>内容管理</div>
+        <div class="nav-item"><span class="icon">&#128722;</span>订单中心</div>
+        <div class="nav-item"><span class="icon">&#128200;</span>数据统计</div>
+        <div class="nav-item"><span class="icon">&#128172;</span>消息推送</div>
+    </div>
+    <div class="nav-group">
+        <div class="nav-title">系统设置</div>
+        <div class="nav-item"><span class="icon">&#9881;</span>系统配置</div>
+        <div class="nav-item"><span class="icon">&#128214;</span>操作日志</div>
+        <div class="nav-item"><span class="icon">&#128737;</span>安全审计</div>
+    </div>
+</div>
+
+<div class="content" id="content">
+    <div class="page-title">首页概览</div>
+    <div class="page-desc">欢迎回来，Riven！以下是今日系统运行数据（Mock API）。</div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="charts-row" style="grid-template-columns: 1.4fr 1fr;">
+        <div class="panel">
+            <div class="panel-head"><div class="panel-title">&#128200; 近7天用户增长</div><div class="panel-link" onclick="refreshCharts()">刷新 &rarr;</div></div>
+            <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><div class="panel-title">&#128202; 用户角色分布</div></div>
+            <div class="chart-wrap"><canvas id="doughnutChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="charts-row single">
+        <div class="panel">
+            <div class="panel-head"><div class="panel-title">&#128203; 各业务线订单量</div></div>
+            <div class="chart-wrap" style="height:130px"><canvas id="barChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="cgrid">
+        <div class="panel">
+            <div class="panel-head"><div class="panel-title">最近用户</div><div class="panel-link" onclick="refreshUsers()">刷新 &rarr;</div></div>
+            <div class="tbl-scroll"><table>
+                <thead><tr><th>用户</th><th>角色</th><th>状态</th><th>邮箱</th><th>注册</th></tr></thead>
+                <tbody id="user-table"></tbody>
+            </table></div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><div class="panel-title">最近动态</div><div class="panel-link" onclick="refreshActivity()">刷新 &rarr;</div></div>
+            <div class="act-scroll"><ul class="act-list" id="activity-list"></ul></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const MockAPI = {
+    getStats(){ return Promise.resolve([
+        {label:'总用户数',value:'12,846',change:'+12.5%',up:true},
+        {label:'活跃用户',value:'3,284',change:'+8.2%',up:true},
+        {label:'今日订单',value:'856',change:'+23.1%',up:true},
+        {label:'系统负载',value:'42%',change:'-5.3%',up:false},
+    ]);},
+    getUsers(){ return Promise.resolve([
+        {name:'张明',role:'管理员',online:true,email:'zhang@felix.cn',time:'07-14'},
+        {name:'李华',role:'编辑',online:true,email:'lihua@felix.cn',time:'07-13'},
+        {name:'王芳',role:'访客',online:false,email:'wangf@felix.cn',time:'07-12'},
+        {name:'刘强',role:'编辑',online:true,email:'liuq@felix.cn',time:'07-11'},
+        {name:'陈静',role:'管理员',online:true,email:'chenj@felix.cn',time:'07-10'},
+    ]);},
+    getActivity(){ return Promise.resolve([
+        {text:'新管理员账户已创建',time:'2分钟前'},
+        {text:'系统自动备份完成',time:'15分钟前'},
+        {text:'数据库优化任务执行成功',time:'1小时前'},
+        {text:'安全扫描未发现威胁',time:'2小时前'},
+        {text:'新增12条用户反馈',time:'3小时前'},
+        {text:'API调用量突破10万次',time:'5小时前'},
+    ]);},
+    getLineData(){ return Promise.resolve({labels:['7/9','7/10','7/11','7/12','7/13','7/14','7/15'],newUsers:[186,224,198,267,312,289,342],activeUsers:[1240,1380,1420,1560,1680,1700,1830]});},
+    getDoughnutData(){ return Promise.resolve({labels:['管理员','编辑','访客','审核员','观察者'],data:[156,482,11894,208,106]});},
+    getBarData(){ return Promise.resolve({labels:['电商','内容','数据','客服','营销','财务'],data:[284,198,167,143,112,86]});},
+};
+
+function renderStats(d){document.getElementById('stats').innerHTML=d.map(x=>
+`<div class="stat-card"><div class="stat-label">${x.label}</div><div class="stat-value">${x.value}</div><div class="stat-change${x.up?'':' down'}">${x.up?'&#9650;':'&#9660;'}${x.change}</div></div>`
+).join('');}
+function renderUsers(d){document.getElementById('user-table').innerHTML=d.map(x=>
+`<tr><td>${x.name}</td><td>${x.role}</td><td><span class="badge ${x.online?'on':'off'}">${x.online?'在线':'离线'}</span></td><td>${x.email}</td><td>${x.time}</td></tr>`
+).join('');}
+function renderActivity(d){document.getElementById('activity-list').innerHTML=d.map(x=>
+`<li class="act-item"><div class="act-dot"></div><div><div class="act-text">${x.text}</div><div class="act-time">${x.time}</div></div></li>`
+).join('');}
+
+const colors={cyan:'#06b6d4',blue:'#3b82f6',palette:['#06b6d4','#3b82f6','#8b5cf6','#10b981','#f59e0b']};
+const grid='rgba(59,130,246,0.08)',tickC='#64748b';
+let lc,dc,bc;
+
+function initCharts(){
+    const def={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11},padding:12}}}};
+    const ctx=d=>document.getElementById(d).getContext('2d');
+    lc=new Chart(ctx('lineChart'),{type:'line',data:{labels:[],datasets:[
+        {label:'新增用户',data:[],borderColor:colors.cyan,backgroundColor:'rgba(6,182,212,0.12)',tension:.4,fill:true,pointRadius:3,pointHoverRadius:5,borderWidth:2},
+        {label:'活跃用户',data:[],borderColor:colors.blue,backgroundColor:'rgba(59,130,246,0.10)',tension:.4,fill:true,pointRadius:3,pointHoverRadius:5,borderWidth:2}
+    ]},options:{...def,scales:{x:{ticks:{color:tickC,font:{size:10}},grid:{color:grid}},y:{ticks:{color:tickC,font:{size:10}},grid:{color:grid},beginAtZero:false}},interaction:{mode:'index',intersect:false}}});
+    dc=new Chart(ctx('doughnutChart'),{type:'doughnut',data:{labels:[],datasets:[{data:[],backgroundColor:colors.palette,borderColor:'#0a1628',borderWidth:2}]},options:{...def,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:11},padding:10}}}}});
+    bc=new Chart(ctx('barChart'),{type:'bar',data:{labels:[],datasets:[{label:'订单量',data:[],backgroundColor:colors.palette,borderRadius:4,borderSkipped:false,barPercentage:.55,categoryPercentage:.65}]},options:{...def,scales:{x:{ticks:{color:tickC,font:{size:10}},grid:{display:false}},y:{ticks:{color:tickC,font:{size:10}},grid:{color:grid},beginAtZero:true}},plugins:{legend:{display:false}}}});
+}
+async function updateCharts(){
+    const[r,d,b]=await Promise.all([MockAPI.getLineData(),MockAPI.getDoughnutData(),MockAPI.getBarData()]);
+    lc.data.labels=r.labels;lc.data.datasets[0].data=r.newUsers;lc.data.datasets[1].data=r.activeUsers;lc.update();
+    dc.data.labels=d.labels;dc.data.datasets[0].data=d.data;dc.update();
+    bc.data.labels=b.labels;bc.data.datasets[0].data=b.data;bc.update();
+}
+async function loadPage(){
+    initCharts();
+    const[s,u,a]=await Promise.all([MockAPI.getStats(),MockAPI.getUsers(),MockAPI.getActivity()]);
+    renderStats(s);renderUsers(u);renderActivity(a);updateCharts();
+}
+async function refreshUsers(){renderUsers(await MockAPI.getUsers());}
+async function refreshActivity(){renderActivity(await MockAPI.getActivity());}
+async function refreshCharts(){await updateCharts();}
+loadPage();
+</script>
+
+</body>
+</html>
